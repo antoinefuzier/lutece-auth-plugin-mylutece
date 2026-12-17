@@ -333,6 +333,63 @@ public class MyluteceMarkupRenderTest
     }
 
     /**
+     * An authentication module of its own that gives no lost password nor lost login page (mylutece-openam): its getters
+     * answer null.
+     */
+    public static class AuthenticationWithoutLostPages
+    {
+        public String getName( )
+        {
+            return "mylutece-openam";
+        }
+
+        public String getAuthServiceName( )
+        {
+            return "OpenAM";
+        }
+
+        public boolean isExternalAuthentication( )
+        {
+            return false;
+        }
+
+        public boolean isDelegatedAuthentication( )
+        {
+            return false;
+        }
+
+        public String getLostPasswordPageUrl( )
+        {
+            return null;
+        }
+
+        public String getLostLoginPageUrl( )
+        {
+            return null;
+        }
+    }
+
+    /**
+     * With a single login/password authentication that gives no lost password nor lost login page, the
+     * multi-authentication form renders, with no lost link.
+     *
+     * @throws Exception
+     *             if the rendering fails
+     */
+    @Test
+    public void testMultiLoginFormWithASingleAuthenticationWithoutLostPages( ) throws Exception
+    {
+        Map<String, Object> model = loginModel( );
+        model.put( "list_authentications", List.of( new AuthenticationWithoutLostPages( ) ) );
+
+        String strHtml = render( TEMPLATE_LOGIN_FORM_MULTI, model );
+
+        assertTrue( strHtml.contains( "<input value=\"mylutece-openam\">" ), strHtml );
+        assertTrue( strHtml.contains( "<div class=\"captcha\">" ), strHtml );
+        assertFalse( strHtml.contains( "<a href=" ), strHtml );
+    }
+
+    /**
      * The login fragment UserLoginInclude renders is put in the page model as markup: the page template writes its
      * form as HTML.
      *
@@ -380,5 +437,74 @@ public class MyluteceMarkupRenderTest
 
         assertEquals( "<form>" + strForm + "</form>", strPage );
         assertFalse( strPage.contains( "<script>" ), strPage );
+    }
+
+    /** The back office macros manage_mylutece.html calls, written as stand-ins writing their nested content only. */
+    private static final String [ ] MACROS_BO = {
+            "pageContainer", "pageColumn", "pageHeader", "h", "alert", "box", "boxHeader", "boxBody", "manageFeature", "manageFeatureItem",
+            "manageFeatureItemColumn", "tabs", "tabList", "tabLink", "tabContent", "icon", "messages", "card", "empty", "table", "tableHead",
+            "tableBody", "tr", "th", "td", "tag", "breadcrumbs", "breadcrumbItem", "link"
+    };
+
+    /**
+     * An authentication without multi-authentication, as manage_mylutece.html reads it.
+     */
+    public static class SingleAuthentication
+    {
+        public boolean isMultiAuthenticationSupported( )
+        {
+            return false;
+        }
+
+        public String getAuthServiceName( )
+        {
+            return "Database";
+        }
+
+        public List<Object> getLuteceUserAttributesProvided( Locale locale )
+        {
+            return null;
+        }
+    }
+
+    /**
+     * Renders manage_mylutece.html for an authentication providing one role of the given type.
+     */
+    private static String renderManageMylutece( Map<String, Object> roleDescription ) throws IOException, TemplateException
+    {
+        StringBuilder sbSource = new StringBuilder( );
+        for ( String strMacro : MACROS_BO )
+        {
+            sbSource.append( "<#macro " ).append( strMacro ).append( " rest...><#nested></#macro>" );
+        }
+        sbSource.append( "<#include \"admin/plugins/mylutece/manage_mylutece.html\">" );
+
+        Map<String, Object> model = new HashMap<>( );
+        model.put( "locale", Locale.FRENCH );
+        model.put( "authentication", new SingleAuthentication( ) );
+        model.put( "map_auth_role_description", Map.of( "Database", List.of( roleDescription ) ) );
+
+        return renderString( sbSource.toString( ), model );
+    }
+
+    /**
+     * The type of a provided role is written in lower case, with no brace after it, and a role without type renders.
+     *
+     * @throws Exception
+     *             if the rendering fails
+     */
+    @Test
+    public void testManageMyluteceWritesTheRoleType( ) throws Exception
+    {
+        String strHtml = renderManageMylutece( Map.of( "role", "junit_role", "roleDescription", "description", "type", "PROVIDED" ) );
+
+        assertTrue( strHtml.contains( "provided" ), strHtml );
+        assertFalse( strHtml.contains( "PROVIDED" ), strHtml );
+        assertFalse( strHtml.contains( "provided}" ), strHtml );
+
+        // a role without type used to fail: ?lower_case was applied before the default value
+        String strHtmlWithoutType = renderManageMylutece( Map.of( "role", "junit_role", "roleDescription", "description" ) );
+
+        assertTrue( strHtmlWithoutType.contains( "junit_role" ), strHtmlWithoutType );
     }
 }

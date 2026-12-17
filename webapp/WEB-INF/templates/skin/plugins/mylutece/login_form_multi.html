@@ -60,8 +60,8 @@
           <#if !authentication.externalAuthentication && !authentication.delegatedAuthentication>
             <#if !bHasInternalAuth><#assign bHasInternalAuth = true /></#if>
             <@cInput type='hidden' name='auth_provider' value='${authentication.name}' class='' />
-            <#assign lostPasswordUrl=authentication.getLostPasswordPageUrl() />
-            <#assign lostLoginUrl=authentication.getLostLoginPageUrl() />
+            <#assign lostPasswordUrl = authentication.lostPasswordPageUrl!'' />
+            <#assign lostLoginUrl = authentication.lostLoginPageUrl!'' />
           </#if>
         </#list>
       </#if>

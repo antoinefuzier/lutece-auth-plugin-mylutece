@@ -85,7 +85,7 @@
 						<@tr>
 							<@td class='fw-semibold'>${role_description.role!''}</@td>
 							<@td class='text-secondary'>${role_description.roleDescription!''} ${role_description.complementaryDescription!''}</@td>
-							<@td><@tag color='' class='bg-blue-lt'>${role_description.type?lower_case!''}</@tag></@td>
+							<@td><@tag color='' class='bg-blue-lt'>${(role_description.type!'')?lower_case}</@tag></@td>
 						</@tr>
 					</#if>
 				</#list>
