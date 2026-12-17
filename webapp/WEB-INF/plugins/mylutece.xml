@@ -57,7 +57,7 @@
             <feature-id>MYLUTECE_MANAGE_AUTHENTICATION_FILTER</feature-id>
             <feature-title>mylutece.adminFeature.mylutece_management_authentication_filter.name</feature-title>
             <feature-description>mylutece.adminFeature.mylutece_management_authentication_filter.description</feature-description>
-            <feature-level>3</feature-level>
+            <feature-level>2</feature-level>
             <feature-url>jsp/admin/plugins/mylutece/security/ManageAuthenticationFilter.jsp</feature-url>
         </admin-feature>
     </admin-features>

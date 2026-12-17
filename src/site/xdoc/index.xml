@@ -29,6 +29,14 @@
                 
                 </p>
             </subsection>
+            <subsection name="Upgrade to 5.1.0">
+                <p>
+                    The right <code>MYLUTECE_MANAGE_AUTHENTICATION_FILTER</code> (authentication filter: public and private front office URLs) now has level 2 (site manager - webmaster) in the plugin descriptor, like in the installation script. A plugin installed from the back office gave it level 3 (contributor).
+                </p>
+                <p>
+                    The sites installed by Liquibase already have level 2: nothing changes. On the other sites, an upgrade script sets level 2 on this right when it has level 3 (no right is given or removed). A contributor (level 3) who already has the right keeps it, but the right is no longer offered on their rights screen and is removed the next time their rights are saved.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>

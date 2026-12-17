@@ -29,6 +29,14 @@ Il est également possible de configurer des fournisseurs de rôles permettant d
                 
                 </p>
             </subsection>
+            <subsection name="Mise à jour vers 5.1.0">
+                <p>
+                    Le droit <code>MYLUTECE_MANAGE_AUTHENTICATION_FILTER</code> (filtre d'authentification : URL publiques et privées du front office) a désormais le niveau 2 (gestionnaire de site - webmestre) dans le descripteur du plugin, comme dans le script d'installation. Un plugin installé depuis le back office lui donnait le niveau 3 (contributeur).
+                </p>
+                <p>
+                    Les sites installés par Liquibase ont déjà le niveau 2 : rien ne change. Sur les autres sites, un script de mise à jour donne le niveau 2 à ce droit lorsqu'il a le niveau 3 (aucun droit n'est donné ni retiré). Un contributeur (niveau 3) qui a déjà le droit le garde, mais le droit ne lui est plus proposé dans l'écran de ses droits et il le perd au prochain enregistrement de ses droits.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>
